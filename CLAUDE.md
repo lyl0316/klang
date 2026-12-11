@@ -150,6 +150,9 @@ python3 tools/serve.py            # http://localhost:8765, caching off
 5. Tell the owner in plain words what broke, and that it's fixed.
 
 Recent examples:
+- 11 Dec 2026: Teatro La Fenice wrapped its times in `<span class="sr-only">Orario: </span><time …>`
+  on about 27 Nov, so the reader found 0 performances and every daily run failed for two weeks. It
+  now reads `data-sn-calendar-event-start`.
 - 21 Nov 2026: Musikverein Wien replaced its month drop-down with a bar of month links, so only the
   current month was read (496 → 27 concerts). `_months()` now reads both.
 

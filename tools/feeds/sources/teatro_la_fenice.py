@@ -23,6 +23,11 @@ Piccolo Orso, L'arca di Noè), the "Under 35" performances (sold to under-35s on
 guest events (Veneto Jazz, "evento in collaborazione", "Altri"), tours (tournée), book
 presentations, and ballets whose page names no conductor or orchestra (recorded music).
 
+Since about 27 Nov 2026 the time is written '<span class="sr-only">Orario: </span><time
+datetime="19:00">', which the old pattern missed (0 performances for two weeks); the start is now
+read from each block's data-sn-calendar-event-start="YYYY-MM-DDTHH:MM:SS", with both older forms as
+fallbacks. Checked on 11 Dec 2026: 466 calendar performances, 147 kept.
+
 Checked against the website on 29 Oct 2026: 162 calendar performances from today, 125 kept
 (Fedora 13 Nov 19:00 with Maria Agresta on 13/15/18/20/22 Nov and Rachele Stanisci on 14/17/19,
 Frizza inaugural concert 28 Nov 20:00 with the Perosi programme, Joshua Bell 12 Nov 20:00 at the
@@ -72,11 +77,16 @@ def parse_calendar(page):
             continue
         day = f'{m.group(3)}-{m.group(1)}-{m.group(2)}'
         for g in re.split(r'class="sn_calendar_block_list_row_group_i"', row)[1:]:
-            tm = re.search(r'class="time">\s*(\d{1,2}[:.]\d{2})', g)
+            # Since about 27 Nov 2026 the time is '<span class="sr-only">Orario: </span><time datetime="11:15">';
+            # each block also carries data-sn-calendar-event-start="2026-01-01T11:15:00" (read first).
+            tm = (re.match(r'[^>]*data-sn-calendar-event-start="\d{4}-\d\d-\d\dT(\d\d:\d\d)', g)
+                  or re.search(r'class="time">.*?<time datetime="(\d{1,2}[:.]\d{2})', g, re.S)
+                  or re.search(r'class="time">\s*(\d{1,2}[:.]\d{2})', g))
             cat = re.search(r'class="category">(.*?)</div>', g, re.S)
             title = re.search(r'class="title">(.*?)</div>', g, re.S)
             place = re.search(r'class="place">(.*?)</div>', g, re.S)
-            link = re.search(r'<a href="([^"]+)"', g)
+            link = (re.search(r'<a href="([^"]+)"', g)
+                    or re.match(r'[^>]*data-sn-calendar-event-link="([^"]+)"', g))
             if not (tm and title and link):
                 continue
             out.append({'day': day, 'time': tm.group(1).replace('.', ':'), 'cat': clean(cat.group(1)) if cat else '',
